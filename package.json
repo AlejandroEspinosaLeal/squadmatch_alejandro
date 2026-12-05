@@ -1,13 +1,15 @@
 {
-  "name": "squadmatch-hito1",
+  "name": "squadmatch",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "api": "json-server --watch db.json",
     "lint": "eslint js/"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",
     "eslint": "^9.15.0",
-    "globals": "^15.12.0"
+    "globals": "^15.12.0",
+    "json-server": "^0.17.4"
   }
 }
