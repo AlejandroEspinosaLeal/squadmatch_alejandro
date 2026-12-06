@@ -1,72 +1,83 @@
-import { juegos, jugadores } from "./datos.js";
+const URL_API = "http://localhost:3000";
 
-const datosIniciales = {
-  juegos: juegos,
-  jugadores: jugadores,
-  usuarios: [],
-  mensajes: [],
-  ultimoContacto: [],
-};
+export async function obtenerTodos(coleccion, parametros) {
+  let url = `${URL_API}/${coleccion}`;
 
-export function obtenerTodos(coleccion) {
-  const guardado = localStorage.getItem(coleccion);
-
-  if (guardado) {
-    return JSON.parse(guardado);
+  if (parametros && parametros.toString() !== "") {
+    url = `${url}?${parametros.toString()}`;
   }
 
-  const inicial = datosIniciales[coleccion] || [];
-  localStorage.setItem(coleccion, JSON.stringify(inicial));
-  return inicial;
-}
-
-export function obtenerPorId(coleccion, id) {
-  const lista = obtenerTodos(coleccion);
-  return lista.find((item) => item.id === Number(id)) || null;
-}
-
-export function crear(coleccion, dato) {
-  const lista = obtenerTodos(coleccion);
-
-  let nuevoId = 1;
-  lista.forEach((item) => {
-    if (item.id >= nuevoId) {
-      nuevoId = item.id + 1;
-    }
+  const respuesta = await fetch(url, {
+    method: "GET",
   });
 
-  const nuevo = {
-    ...dato,
-    id: nuevoId,
-  };
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al obtener ${coleccion}`);
+  }
 
-  lista.push(nuevo);
-  localStorage.setItem(coleccion, JSON.stringify(lista));
-  return nuevo;
+  return respuesta.json();
 }
 
-export function actualizar(coleccion, id, dato) {
-  const lista = obtenerTodos(coleccion);
-  const idNum = Number(id);
-
-  const actualizada = lista.map((item) => {
-    if (item.id === idNum) {
-      return {
-        ...item,
-        ...dato,
-        id: idNum,
-      };
-    }
-    return item;
+export async function obtenerPorId(coleccion, id) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}/${id}`, {
+    method: "GET",
   });
 
-  localStorage.setItem(coleccion, JSON.stringify(actualizada));
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al obtener ${coleccion}/${id}`);
+  }
+
+  return respuesta.json();
 }
 
-export function borrar(coleccion, id) {
-  const lista = obtenerTodos(coleccion);
-  const idNum = Number(id);
+export async function crear(coleccion, dato) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dato),
+  });
 
-  const filtrada = lista.filter((item) => item.id !== idNum);
-  localStorage.setItem(coleccion, JSON.stringify(filtrada));
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al crear en ${coleccion}`);
+  }
+
+  return respuesta.json();
+}
+
+export async function actualizar(coleccion, id, dato) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dato),
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al actualizar en ${coleccion}`);
+  }
+
+  return respuesta.json();
+}
+
+export async function borrar(coleccion, id) {
+  const respuesta = await fetch(`${URL_API}/${coleccion}/${id}`, {
+    method: "DELETE",
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al borrar en ${coleccion}`);
+  }
+
+  return respuesta.json();
+}
+
+export async function obtenerTexto(ruta) {
+  const respuesta = await fetch(ruta, {
+    method: "GET",
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`Error ${respuesta.status} al cargar ${ruta}`);
+  }
+
+  return respuesta.text();
 }
