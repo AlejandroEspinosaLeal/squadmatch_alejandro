@@ -23,10 +23,10 @@
             </div>
 
             <div class="perfil">
-                <div class="avatar">AV</div>
+                <div id="sidebar-avatar" class="avatar">IN</div>
                 <div>
-                    <p class="perfil-nombre">Jugador_1</p>
-                    <p class="perfil-karma">★ 4.9 (42)</p>
+                    <p id="sidebar-nombre" class="perfil-nombre">Invitado</p>
+                    <p id="sidebar-estado" class="perfil-karma">Sin sesión</p>
                 </div>
             </div>
         </aside>
@@ -34,6 +34,7 @@
         <main class="contenido">
             <header class="cabecera">
                 <h1>Contacto y Soporte de SquadMatch</h1>
+                <div id="estado-sesion" class="barra-sesion"></div>
             </header>
 
             <div class="columnas">
@@ -138,12 +139,16 @@
                             <p id="error-con-mensaje" class="error-msg"></p>
                         </div>
 
+                        <p id="estado-guardado-contacto" class="mensaje-estado oculto"></p>
+
                         <button type="submit" class="boton-negro-ancho">ENVIAR MENSAJE</button>
                     </form>
                 </section>
 
                 <section>
                     <h2>Mensajes enviados</h2>
+                    <p id="aviso-permisos-mensajes" class="nota-permiso"></p>
+                    <p id="estado-accion-mensajes" class="mensaje-estado oculto"></p>
                     <div id="listado-mensajes" class="listado"></div>
                 </section>
             </div>

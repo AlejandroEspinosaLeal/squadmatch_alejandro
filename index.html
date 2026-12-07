@@ -21,12 +21,12 @@
                     <a href="crear.html" class="enlace">Contacto</a>
                 </nav>
             </div>
-            
+
             <div class="perfil">
-                <div class="avatar">AV</div>
+                <div id="sidebar-avatar" class="avatar">IN</div>
                 <div>
-                    <p class="perfil-nombre">Jugador_1</p>
-                    <p class="perfil-karma">★ 4.9 (42)</p>
+                    <p id="sidebar-nombre" class="perfil-nombre">Invitado</p>
+                    <p id="sidebar-estado" class="perfil-karma">Sin sesión</p>
                 </div>
             </div>
         </aside>
@@ -34,12 +34,50 @@
         <main class="contenido">
             <header class="cabecera">
                 <h1>Jugadores Compatibles</h1>
-                <a href="crear.html" class="enlace-cabecera">+ CONTACTO / SOPORTE</a>
+                <div id="estado-sesion" class="barra-sesion"></div>
             </header>
+
+            <div id="caja-ayuda" class="caja-ayuda">Cargando guía...</div>
+
+            <section class="barra-filtros">
+                <div class="campo">
+                    <label for="buscador-texto">Buscar jugador</label>
+                    <input
+                        type="search"
+                        id="buscador-texto"
+                        placeholder="GamerTag, rol, rango o campeón..."
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="filtro-juego">Juego</label>
+                    <select id="filtro-juego">
+                        <option value="">Todos los juegos</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="ordenar-jugadores">Ordenar por</label>
+                    <select id="ordenar-jugadores">
+                        <option value="compatibilidad-desc">Mayor compatibilidad</option>
+                        <option value="compatibilidad-asc">Menor compatibilidad</option>
+                        <option value="karma-desc">Mayor karma</option>
+                        <option value="gamerTag-asc">Nombre (A-Z)</option>
+                    </select>
+                </div>
+
+                <label class="label-checkbox check-filtro">
+                    <input type="checkbox" id="filtro-micro">
+                    <span>Solo con micrófono</span>
+                </label>
+            </section>
 
             <div class="columnas">
                 <section>
-                    <h2>Listado de Jugadores</h2>
+                    <div class="cabecera-listado">
+                        <h2>Listado de Jugadores</h2>
+                        <span id="recuento-jugadores" class="contador"></span>
+                    </div>
                     <div id="listado-jugadores" class="listado"></div>
                 </section>
 

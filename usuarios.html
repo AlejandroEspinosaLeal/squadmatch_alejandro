@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SquadMatch · Registro y Usuarios</title>
+    <title>SquadMatch · Registro, Acceso y Usuarios</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -23,17 +23,18 @@
             </div>
 
             <div class="perfil">
-                <div class="avatar">AV</div>
+                <div id="sidebar-avatar" class="avatar">IN</div>
                 <div>
-                    <p class="perfil-nombre">Jugador_1</p>
-                    <p class="perfil-karma">★ 4.9 (42)</p>
+                    <p id="sidebar-nombre" class="perfil-nombre">Invitado</p>
+                    <p id="sidebar-estado" class="perfil-karma">Sin sesión</p>
                 </div>
             </div>
         </aside>
 
         <main class="contenido">
             <header class="cabecera">
-                <h1>Registro y Usuarios</h1>
+                <h1>Registro, Acceso y Usuarios</h1>
+                <div id="estado-sesion" class="barra-sesion"></div>
             </header>
 
             <div class="columnas">
@@ -41,8 +42,8 @@
                     <h2 id="titulo-form-registro" class="titulo-auth">Crea tu cuenta</h2>
 
                     <div class="tabs-capsula">
-                        <span class="tab-item activa">Crear cuenta</span>
-                        <span class="tab-item">Ya soy miembro</span>
+                        <button type="button" id="tab-registro" class="tab-item activa">Crear cuenta</button>
+                        <button type="button" id="tab-login" class="tab-item">Ya soy miembro</button>
                     </div>
 
                     <form id="form-registro" class="form-auth" novalidate>
@@ -75,34 +76,36 @@
                             <p id="error-reg-email" class="error-msg"></p>
                         </div>
 
-                        <div class="campo">
-                            <label for="reg-password">Contraseña</label>
-                            <input
-                                type="password"
-                                id="reg-password"
-                                name="password"
-                                placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número"
-                                required
-                                minlength="8"
-                                maxlength="50"
-                                aria-describedby="error-reg-password"
-                            >
-                            <p id="error-reg-password" class="error-msg"></p>
-                        </div>
+                        <div id="grupo-passwords" class="grupo-passwords">
+                            <div class="campo">
+                                <label for="reg-password">Contraseña</label>
+                                <input
+                                    type="password"
+                                    id="reg-password"
+                                    name="password"
+                                    placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número"
+                                    required
+                                    minlength="8"
+                                    maxlength="50"
+                                    aria-describedby="error-reg-password"
+                                >
+                                <p id="error-reg-password" class="error-msg"></p>
+                            </div>
 
-                        <div class="campo">
-                            <label for="reg-password2">Repetir contraseña</label>
-                            <input
-                                type="password"
-                                id="reg-password2"
-                                name="password2"
-                                placeholder="Repite la contraseña"
-                                required
-                                minlength="8"
-                                maxlength="50"
-                                aria-describedby="error-reg-password2"
-                            >
-                            <p id="error-reg-password2" class="error-msg"></p>
+                            <div class="campo">
+                                <label for="reg-password2">Repetir contraseña</label>
+                                <input
+                                    type="password"
+                                    id="reg-password2"
+                                    name="password2"
+                                    placeholder="Repite la contraseña"
+                                    required
+                                    minlength="8"
+                                    maxlength="50"
+                                    aria-describedby="error-reg-password2"
+                                >
+                                <p id="error-reg-password2" class="error-msg"></p>
+                            </div>
                         </div>
 
                         <div class="campo">
@@ -133,15 +136,54 @@
                             <p id="error-reg-condiciones" class="error-msg"></p>
                         </div>
 
+                        <p id="estado-guardado-registro" class="mensaje-estado oculto"></p>
+
                         <div class="botones-form">
                             <button type="submit" id="btn-submit-registro" class="boton-negro-ancho">REGISTRARSE Y CONTINUAR</button>
                             <button type="button" id="btn-cancelar-edicion" class="boton boton-secundario oculto">Cancelar</button>
                         </div>
                     </form>
+
+                    <form id="form-login" class="form-auth oculto" novalidate>
+                        <div class="campo">
+                            <label for="login-username">Nombre de usuario</label>
+                            <input
+                                type="text"
+                                id="login-username"
+                                name="username"
+                                placeholder="Ej: AlexGamer_EUW"
+                                required
+                                minlength="3"
+                                maxlength="25"
+                                aria-describedby="error-login-username"
+                            >
+                            <p id="error-login-username" class="error-msg"></p>
+                        </div>
+
+                        <div class="campo">
+                            <label for="login-email">Correo electrónico</label>
+                            <input
+                                type="email"
+                                id="login-email"
+                                name="email"
+                                placeholder="Ej: alex@squadmatch.es"
+                                required
+                                maxlength="100"
+                                aria-describedby="error-login-email"
+                            >
+                            <p id="error-login-email" class="error-msg"></p>
+                        </div>
+
+                        <p id="estado-login" class="mensaje-estado oculto"></p>
+
+                        <button type="submit" id="btn-submit-login" class="boton-negro-ancho">INICIAR SESIÓN</button>
+                    </form>
                 </section>
 
                 <section>
                     <h2>Usuarios</h2>
+                    <p id="aviso-permisos-usuarios" class="nota-permiso"></p>
+                    <p id="estado-accion-usuarios" class="mensaje-estado oculto"></p>
                     <div id="listado-usuarios" class="listado"></div>
                 </section>
             </div>
