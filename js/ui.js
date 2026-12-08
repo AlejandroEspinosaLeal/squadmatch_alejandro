@@ -1,5 +1,3 @@
-import { obtenerPorId } from "./almacen.js";
-
 const contenedorListado = document.querySelector("#listado-jugadores");
 const contenedorDetalle = document.querySelector("#detalle-jugador");
 const contenedorUsuarios = document.querySelector("#listado-usuarios");
@@ -11,11 +9,6 @@ export function limpiarHTML(contenedor) {
   }
 }
 
-export function buscarJuego(juegoId) {
-  return obtenerPorId("juegos", juegoId);
-}
-
-// Muestra el error debajo del campo y marca aria-invalid
 export function mostrarErrorCampo(campo, textoError) {
   const idParrafo = campo.getAttribute("aria-describedby");
   const parrafoError = document.querySelector(`#${idParrafo}`);
@@ -44,9 +37,120 @@ export function limpiarErroresFormulario(formulario) {
   });
 }
 
-export function crearCardJugador(jugador) {
-  const juego = buscarJuego(jugador.juegoId);
+export function pintarEstadoContenedor(contenedor, texto, tipo) {
+  if (!contenedor) {
+    return;
+  }
 
+  limpiarHTML(contenedor);
+
+  const parrafo = document.createElement("p");
+
+  if (tipo === "cargando") {
+    parrafo.classList.add("estado-cargando");
+  } else if (tipo === "error") {
+    parrafo.classList.add("estado-error");
+  } else {
+    parrafo.classList.add("aviso");
+  }
+
+  parrafo.textContent = texto;
+  contenedor.appendChild(parrafo);
+}
+
+export function mostrarMensajeEstado(elemento, texto, tipo) {
+  if (!elemento) {
+    return;
+  }
+
+  elemento.textContent = texto;
+  elemento.classList.remove("oculto", "cargando", "error");
+  elemento.classList.add(tipo);
+}
+
+export function ocultarMensajeEstado(elemento) {
+  if (!elemento) {
+    return;
+  }
+
+  elemento.textContent = "";
+  elemento.classList.remove("cargando", "error");
+  elemento.classList.add("oculto");
+}
+
+export function pintarCabeceraSesion(usuarioSesion, alCerrarSesion) {
+  const barraSesion = document.querySelector("#estado-sesion");
+  const sidebarAvatar = document.querySelector("#sidebar-avatar");
+  const sidebarNombre = document.querySelector("#sidebar-nombre");
+  const sidebarEstado = document.querySelector("#sidebar-estado");
+
+  if (barraSesion) {
+    limpiarHTML(barraSesion);
+
+    if (usuarioSesion) {
+      const texto = document.createElement("span");
+      texto.classList.add("texto-sesion");
+      texto.textContent = `Sesión: ${usuarioSesion.username}`;
+
+      const btnSalir = document.createElement("button");
+      btnSalir.type = "button";
+      btnSalir.classList.add("boton", "boton-secundario");
+      btnSalir.textContent = "Cerrar sesión";
+      btnSalir.addEventListener("click", alCerrarSesion);
+
+      barraSesion.appendChild(texto);
+      barraSesion.appendChild(btnSalir);
+    } else {
+      const texto = document.createElement("span");
+      texto.classList.add("texto-sesion");
+      texto.textContent = "Sin sesión iniciada";
+
+      const enlaceLogin = document.createElement("a");
+      enlaceLogin.href = "usuarios.html#login";
+      enlaceLogin.classList.add("boton");
+      enlaceLogin.textContent = "Iniciar sesión";
+
+      barraSesion.appendChild(texto);
+      barraSesion.appendChild(enlaceLogin);
+    }
+  }
+
+  if (sidebarAvatar && sidebarNombre && sidebarEstado) {
+    if (usuarioSesion) {
+      sidebarAvatar.textContent = usuarioSesion.username
+        .slice(0, 2)
+        .toUpperCase();
+      sidebarNombre.textContent = usuarioSesion.username;
+      sidebarEstado.textContent = "Sesión activa";
+    } else {
+      sidebarAvatar.textContent = "IN";
+      sidebarNombre.textContent = "Invitado";
+      sidebarEstado.textContent = "Sin sesión";
+    }
+  }
+}
+
+export function pintarOpcionesJuegos(selectJuego, listaJuegos) {
+  if (!selectJuego) {
+    return;
+  }
+
+  limpiarHTML(selectJuego);
+
+  const opcionTodos = document.createElement("option");
+  opcionTodos.value = "";
+  opcionTodos.textContent = "Todos los juegos";
+  selectJuego.appendChild(opcionTodos);
+
+  listaJuegos.forEach((juego) => {
+    const opcion = document.createElement("option");
+    opcion.value = `${juego.id}`;
+    opcion.textContent = juego.nombre;
+    selectJuego.appendChild(opcion);
+  });
+}
+
+function crearBaseCard(inicial, titulo, subtitulo) {
   const card = document.createElement("article");
   card.classList.add("card");
 
@@ -55,18 +159,17 @@ export function crearCardJugador(jugador) {
 
   const avatar = document.createElement("div");
   avatar.classList.add("avatar");
-  avatar.textContent = jugador.gamerTag[0];
+  avatar.textContent = inicial;
 
   const textos = document.createElement("div");
 
   const nombre = document.createElement("p");
   nombre.classList.add("titulo");
-  nombre.textContent = `${jugador.gamerTag} · Rol: ${jugador.rol}`;
+  nombre.textContent = titulo;
 
   const datos = document.createElement("p");
   datos.classList.add("subtitulo");
-  const textoMicro = jugador.microfono ? "Micrófono activo" : "Sin micrófono";
-  datos.textContent = `${juego.nombre} · ${jugador.rango} · ★ ${jugador.karma} · ${textoMicro}`;
+  datos.textContent = subtitulo;
 
   textos.appendChild(nombre);
   textos.appendChild(datos);
@@ -74,33 +177,61 @@ export function crearCardJugador(jugador) {
   info.appendChild(avatar);
   info.appendChild(textos);
 
+  card.appendChild(info);
+
+  return card;
+}
+
+export function crearCardJugador(jugador, listaJuegos, alPulsarCard) {
+  const juego = listaJuegos.find((item) => item.id === jugador.juegoId);
+  const nombreJuego = juego ? juego.nombre : "Juego desconocido";
+  const textoMicro = jugador.microfono ? "Micrófono activo" : "Sin micrófono";
+
+  const card = crearBaseCard(
+    jugador.gamerTag[0].toUpperCase(),
+    `${jugador.gamerTag} · Rol: ${jugador.rol}`,
+    `${nombreJuego} · ${jugador.rango} · ★ ${jugador.karma} · ${textoMicro}`
+  );
+
   const boton = document.createElement("button");
+  boton.type = "button";
   boton.classList.add("boton");
   boton.textContent = "Ver detalle";
 
-  card.appendChild(info);
   card.appendChild(boton);
 
   card.addEventListener("click", () => {
-    pintarDetalle(jugador);
+    alPulsarCard(jugador);
   });
 
   return card;
 }
 
-export function pintarListado(lista) {
+export function pintarListado(lista, listaJuegos, alPulsarCard) {
   limpiarHTML(contenedorListado);
 
+  const recuento = document.querySelector("#recuento-jugadores");
+  if (recuento) {
+    recuento.textContent = `${lista.length} jugadores`;
+  }
+
+  if (lista.length === 0) {
+    pintarEstadoContenedor(
+      contenedorListado,
+      "No se han encontrado jugadores con esos criterios.",
+      "vacio"
+    );
+    return;
+  }
+
   lista.forEach((jugador) => {
-    const card = crearCardJugador(jugador);
+    const card = crearCardJugador(jugador, listaJuegos, alPulsarCard);
     contenedorListado.appendChild(card);
   });
 }
 
-export function pintarDetalle(jugador) {
+export function pintarDetalle(jugador, juego) {
   limpiarHTML(contenedorDetalle);
-
-  const juego = buscarJuego(jugador.juegoId);
 
   const ficha = document.createElement("div");
   ficha.classList.add("ficha");
@@ -110,13 +241,19 @@ export function pintarDetalle(jugador) {
 
   const estado = document.createElement("p");
   estado.classList.add("badge");
-  estado.textContent = jugador.verificado ? "Cuenta verificada" : "Sin verificar";
+  estado.textContent = jugador.verificado
+    ? "Cuenta verificada"
+    : "Sin verificar";
 
   const parrafoJuego = document.createElement("p");
-  parrafoJuego.textContent = `Juego: ${juego.nombre} (${juego.modo})`;
+  parrafoJuego.textContent = juego
+    ? `Juego: ${juego.nombre} (${juego.modo})`
+    : "Juego: No disponible";
 
   const parrafoPlataforma = document.createElement("p");
-  parrafoPlataforma.textContent = `Plataforma: ${juego.desarrollador} · ${juego.plataforma}`;
+  parrafoPlataforma.textContent = juego
+    ? `Plataforma: ${juego.desarrollador} · ${juego.plataforma}`
+    : "Plataforma: No disponible";
 
   const parrafoRango = document.createElement("p");
   parrafoRango.textContent = `Rango: ${jugador.rango}`;
@@ -161,75 +298,73 @@ export function pintarDetalle(jugador) {
   contenedorDetalle.appendChild(ficha);
 }
 
-export function pintarUsuarios(listaUsuarios) {
+export function pintarUsuarios(listaUsuarios, haySesion) {
   limpiarHTML(contenedorUsuarios);
 
+  const avisoPermisos = document.querySelector("#aviso-permisos-usuarios");
+  if (avisoPermisos) {
+    avisoPermisos.textContent = haySesion
+      ? "Sesión activa: puedes editar o borrar usuarios del listado."
+      : "Inicia sesión en «Ya soy miembro» para poder editar o borrar usuarios.";
+  }
+
   if (listaUsuarios.length === 0) {
-    const aviso = document.createElement("p");
-    aviso.classList.add("aviso");
-    aviso.textContent = "No hay usuarios registrados.";
-    contenedorUsuarios.appendChild(aviso);
+    pintarEstadoContenedor(
+      contenedorUsuarios,
+      "No hay usuarios registrados.",
+      "vacio"
+    );
     return;
   }
 
   listaUsuarios.forEach((usuario) => {
-    const card = document.createElement("article");
-    card.classList.add("card");
+    const card = crearBaseCard(
+      usuario.username[0].toUpperCase(),
+      usuario.username,
+      `${usuario.email} · Nacimiento: ${usuario.fechaNacimiento}`
+    );
 
-    const info = document.createElement("div");
-    info.classList.add("info");
+    if (haySesion) {
+      const acciones = document.createElement("div");
+      acciones.classList.add("acciones-card");
 
-    const avatar = document.createElement("div");
-    avatar.classList.add("avatar");
-    avatar.textContent = usuario.username[0].toUpperCase();
+      const btnEditar = document.createElement("button");
+      btnEditar.type = "button";
+      btnEditar.classList.add("boton", "boton-editar");
+      btnEditar.setAttribute("data-id", usuario.id);
+      btnEditar.textContent = "Editar";
 
-    const textos = document.createElement("div");
+      const btnBorrar = document.createElement("button");
+      btnBorrar.type = "button";
+      btnBorrar.classList.add("boton", "boton-borrar");
+      btnBorrar.setAttribute("data-id", usuario.id);
+      btnBorrar.textContent = "Borrar";
 
-    const nombre = document.createElement("p");
-    nombre.classList.add("titulo");
-    nombre.textContent = usuario.username;
-
-    const datos = document.createElement("p");
-    datos.classList.add("subtitulo");
-    datos.textContent = `${usuario.email} · Nacimiento: ${usuario.fechaNacimiento}`;
-
-    textos.appendChild(nombre);
-    textos.appendChild(datos);
-
-    info.appendChild(avatar);
-    info.appendChild(textos);
-
-    const acciones = document.createElement("div");
-    acciones.classList.add("acciones-card");
-
-    const btnEditar = document.createElement("button");
-    btnEditar.classList.add("boton", "boton-editar");
-    btnEditar.setAttribute("data-id", usuario.id);
-    btnEditar.textContent = "Editar";
-
-    const btnBorrar = document.createElement("button");
-    btnBorrar.classList.add("boton", "boton-borrar");
-    btnBorrar.setAttribute("data-id", usuario.id);
-    btnBorrar.textContent = "Borrar";
-
-    acciones.appendChild(btnEditar);
-    acciones.appendChild(btnBorrar);
-
-    card.appendChild(info);
-    card.appendChild(acciones);
+      acciones.appendChild(btnEditar);
+      acciones.appendChild(btnBorrar);
+      card.appendChild(acciones);
+    }
 
     contenedorUsuarios.appendChild(card);
   });
 }
 
-export function pintarMensajes(listaMensajes) {
+export function pintarMensajes(listaMensajes, haySesion) {
   limpiarHTML(contenedorMensajes);
 
+  const avisoPermisos = document.querySelector("#aviso-permisos-mensajes");
+  if (avisoPermisos) {
+    avisoPermisos.textContent = haySesion
+      ? "Sesión activa: puedes borrar mensajes enviados."
+      : "Inicia sesión en la sección Usuarios para poder borrar mensajes.";
+  }
+
   if (listaMensajes.length === 0) {
-    const aviso = document.createElement("p");
-    aviso.classList.add("aviso");
-    aviso.textContent = "No hay mensajes enviados.";
-    contenedorMensajes.appendChild(aviso);
+    pintarEstadoContenedor(
+      contenedorMensajes,
+      "No hay mensajes enviados.",
+      "vacio"
+    );
     return;
   }
 
@@ -242,14 +377,16 @@ export function pintarMensajes(listaMensajes) {
 
     const autor = document.createElement("h3");
     autor.textContent = `${item.nombre} · ${item.email}`;
-
-    const btnBorrar = document.createElement("button");
-    btnBorrar.classList.add("boton", "boton-borrar");
-    btnBorrar.setAttribute("data-id", item.id);
-    btnBorrar.textContent = "Borrar";
-
     cabecera.appendChild(autor);
-    cabecera.appendChild(btnBorrar);
+
+    if (haySesion) {
+      const btnBorrar = document.createElement("button");
+      btnBorrar.type = "button";
+      btnBorrar.classList.add("boton", "boton-borrar");
+      btnBorrar.setAttribute("data-id", item.id);
+      btnBorrar.textContent = "Borrar";
+      cabecera.appendChild(btnBorrar);
+    }
 
     const parrafoMotivo = document.createElement("p");
     parrafoMotivo.classList.add("badge");
