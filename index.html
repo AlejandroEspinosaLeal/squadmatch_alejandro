@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SquadMatch</title>
+    <link rel="icon" href="img/foto-jugadores.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/app-extra.css">
 </head>
@@ -116,7 +117,7 @@
                             class="input"
                             type="text"
                             id="reg-username"
-                            name="username"
+                            name="username" autocomplete="username"
                             placeholder="GamerTag_MVP"
                             required
                             minlength="3"
@@ -132,7 +133,7 @@
                             class="input"
                             type="email"
                             id="reg-email"
-                            name="email"
+                            name="email" autocomplete="email"
                             placeholder="jugador@correo.com"
                             required
                             maxlength="100"
@@ -149,6 +150,7 @@
                                 type="password"
                                 id="reg-password"
                                 name="password"
+                                autocomplete="new-password"
                                 placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número"
                                 required
                                 minlength="8"
@@ -165,6 +167,7 @@
                                 type="password"
                                 id="reg-password2"
                                 name="password2"
+                                autocomplete="new-password"
                                 placeholder="Repite la contraseña"
                                 required
                                 minlength="8"
@@ -220,7 +223,7 @@
                             class="input"
                             type="text"
                             id="login-username"
-                            name="username"
+                            name="username" autocomplete="username"
                             placeholder="Ej: AlexGamer_EUW"
                             required
                             minlength="3"
@@ -236,7 +239,7 @@
                             class="input"
                             type="email"
                             id="login-email"
-                            name="email"
+                            name="email" autocomplete="email"
                             placeholder="Ej: alex@squadmatch.es"
                             required
                             maxlength="100"
@@ -273,7 +276,7 @@
                                     class="input"
                                     type="text"
                                     id="con-nombre"
-                                    name="nombre"
+                                    name="nombre" autocomplete="name"
                                     placeholder="Tu nombre o GamerTag"
                                     required
                                     minlength="3"
@@ -289,7 +292,7 @@
                                     class="input"
                                     type="email"
                                     id="con-email"
-                                    name="email"
+                                    name="email" autocomplete="email"
                                     placeholder="jugador@correo.com"
                                     required
                                     maxlength="100"
