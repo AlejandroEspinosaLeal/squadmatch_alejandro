@@ -105,7 +105,7 @@ export function pintarCabeceraSesion(usuarioSesion, alCerrarSesion) {
       texto.textContent = "Sin sesión iniciada";
 
       const enlaceLogin = document.createElement("a");
-      enlaceLogin.href = "usuarios.html#login";
+      enlaceLogin.href = "#/usuarios?tab=login";
       enlaceLogin.classList.add("boton");
       enlaceLogin.textContent = "Iniciar sesión";
 
