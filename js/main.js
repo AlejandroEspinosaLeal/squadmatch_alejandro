@@ -7,6 +7,12 @@ import {
   obtenerTexto,
 } from "./almacen.js";
 import {
+  obtenerSesion,
+  guardarSesion,
+  cerrarSesion,
+  suscribirCambiosSesion,
+} from "./sesion.js";
+import {
   validarNombre,
   validarEmail,
   validarPassword,
@@ -31,41 +37,17 @@ import {
   limpiarErroresFormulario,
 } from "./ui.js";
 
-const CLAVE_SESION = "usuarioSesion";
 const CLAVE_CONTACTO = "ultimoContacto";
-
-let alCambiarSesion = null;
 
 document.addEventListener("DOMContentLoaded", () => {
   actualizarBarraSesion();
+  suscribirCambiosSesion(() => {
+    actualizarBarraSesion();
+  });
   iniciarJugadores();
   iniciarRegistroUsuarios();
   iniciarContacto();
 });
-
-function obtenerSesion() {
-  const guardado = sessionStorage.getItem(CLAVE_SESION);
-  if (!guardado) {
-    return null;
-  }
-  return JSON.parse(guardado);
-}
-
-function guardarSesion(usuario) {
-  sessionStorage.setItem(CLAVE_SESION, JSON.stringify(usuario));
-  actualizarBarraSesion();
-  if (alCambiarSesion) {
-    alCambiarSesion();
-  }
-}
-
-function cerrarSesion() {
-  sessionStorage.removeItem(CLAVE_SESION);
-  actualizarBarraSesion();
-  if (alCambiarSesion) {
-    alCambiarSesion();
-  }
-}
 
 function actualizarBarraSesion() {
   pintarCabeceraSesion(obtenerSesion(), cerrarSesion);
@@ -106,7 +88,7 @@ async function iniciarJugadores() {
     try {
       const jugadorActualizado = await obtenerPorId("jugadores", jugador.id);
       const juego = await obtenerPorId("juegos", jugadorActualizado.juegoId);
-      pintarDetalle(jugadorActualizado, juego);
+      pintarDetalle(contenedorDetalle, jugadorActualizado, juego);
     } catch {
       pintarEstadoContenedor(
         contenedorDetalle,
@@ -153,7 +135,7 @@ async function iniciarJugadores() {
         return;
       }
 
-      pintarListado(listaJugadores, listaJuegos, mostrarDetalleJugador);
+      pintarListado(contenedor, listaJugadores, listaJuegos, mostrarDetalleJugador);
     } catch {
       if (peticion !== idPeticionActual) {
         return;
@@ -271,7 +253,7 @@ function iniciarRegistroUsuarios() {
 
     try {
       cacheUsuarios = await obtenerTodos("usuarios");
-      pintarUsuarios(cacheUsuarios, obtenerSesion() !== null);
+      pintarUsuarios(contenedorUsuarios, cacheUsuarios, obtenerSesion() !== null);
     } catch {
       pintarEstadoContenedor(
         contenedorUsuarios,
@@ -281,12 +263,12 @@ function iniciarRegistroUsuarios() {
     }
   }
 
-  alCambiarSesion = () => {
+  suscribirCambiosSesion(() => {
     if (idEditando !== null && obtenerSesion() === null) {
       limpiarModoEdicion();
     }
-    pintarUsuarios(cacheUsuarios, obtenerSesion() !== null);
-  };
+    pintarUsuarios(contenedorUsuarios, cacheUsuarios, obtenerSesion() !== null);
+  });
 
   cargarUsuarios();
 
@@ -632,7 +614,7 @@ function iniciarContacto() {
   let camposTocados = {};
   let cacheMensajes = [];
 
-  rellenarUltimoContacto(inputNombre, inputEmail);
+  rellenarUltimoContacto(inputNombre, inputEmail, inputTelefono);
 
   async function cargarMensajes() {
     pintarEstadoContenedor(
@@ -643,7 +625,7 @@ function iniciarContacto() {
 
     try {
       cacheMensajes = await obtenerTodos("mensajes");
-      pintarMensajes(cacheMensajes, obtenerSesion() !== null);
+      pintarMensajes(contenedorMensajes, cacheMensajes, obtenerSesion() !== null);
     } catch {
       pintarEstadoContenedor(
         contenedorMensajes,
@@ -653,9 +635,9 @@ function iniciarContacto() {
     }
   }
 
-  alCambiarSesion = () => {
-    pintarMensajes(cacheMensajes, obtenerSesion() !== null);
-  };
+  suscribirCambiosSesion(() => {
+    pintarMensajes(contenedorMensajes, cacheMensajes, obtenerSesion() !== null);
+  });
 
   cargarMensajes();
 
@@ -700,7 +682,10 @@ function iniciarContacto() {
     });
 
     campo.addEventListener("input", () => {
-      if (campo.id === "con-mensaje") {
+      if (campo.id === "con-motivo") {
+        console.log("input en motivo", selectMotivo.value)
+      }
+      if (campo.id === "con-mensaje"){
         actualizarContador();
       }
       if (camposTocados[campo.id]) {
@@ -749,7 +734,7 @@ function iniciarContacto() {
 
     try {
       await crear("mensajes", nuevoMensaje);
-      guardarUltimoContacto(nuevoMensaje.nombre, nuevoMensaje.email);
+      guardarUltimoContacto(nuevoMensaje.nombre, nuevoMensaje.email, nuevoMensaje.telefono);
 
       ocultarMensajeEstado(estadoGuardado);
       formContacto.reset();
@@ -757,7 +742,7 @@ function iniciarContacto() {
       camposTocados = {};
       limpiarErroresFormulario(formContacto);
       actualizarContador();
-      rellenarUltimoContacto(inputNombre, inputEmail);
+      rellenarUltimoContacto(inputNombre, inputEmail, inputTelefono);
       await cargarMensajes();
     } catch {
       mostrarMensajeEstado(
@@ -798,27 +783,34 @@ function iniciarContacto() {
   });
 }
 
-function guardarUltimoContacto(nombre, email) {
+function guardarUltimoContacto(nombre, email, telefono = "") {
   const hoy = new Date();
   const msSieteDias = 7 * 24 * 60 * 60 * 1000;
   const fechaCaducidad = new Date(hoy.getTime() + msSieteDias);
+  const telefonoValido =
+    telefono !== "" && validarTelefono(telefono, false) === null ? telefono : "";
 
   const recuerdo = {
     nombre: nombre,
     email: email,
+    telefono: telefonoValido,
     caducidad: formatearFechaISO(fechaCaducidad),
   };
-
-  localStorage.setItem(CLAVE_CONTACTO, JSON.stringify(recuerdo));
+localStorage.setItem(CLAVE_CONTACTO, JSON.stringify(recuerdo));
 }
-
-function rellenarUltimoContacto(inputNombre, inputEmail) {
+function rellenarUltimoContacto(inputNombre, inputEmail, inputTelefono) {
   const guardado = localStorage.getItem(CLAVE_CONTACTO);
   if (!guardado) {
     return;
   }
 
-  const recuerdo = JSON.parse(guardado);
+  let recuerdo;
+try {
+  recuerdo = JSON.parse(guardado);
+} catch {
+  localStorage.removeItem(CLAVE_CONTACTO);
+  return;
+}
   const hoy = new Date();
   const limite = new Date(recuerdo.caducidad);
 
@@ -827,6 +819,11 @@ function rellenarUltimoContacto(inputNombre, inputEmail) {
     return;
   }
 
-  inputNombre.value = recuerdo.nombre;
-  inputEmail.value = recuerdo.email;
+  inputNombre.value = recuerdo.nombre || "";
+  inputEmail.value = recuerdo.email || "";
+  if (inputTelefono) {
+    inputTelefono.value = recuerdo.telefono || "";
+  }
 }
+
+

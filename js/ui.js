@@ -1,9 +1,8 @@
-const contenedorListado = document.querySelector("#listado-jugadores");
-const contenedorDetalle = document.querySelector("#detalle-jugador");
-const contenedorUsuarios = document.querySelector("#listado-usuarios");
-const contenedorMensajes = document.querySelector("#listado-mensajes");
-
 export function limpiarHTML(contenedor) {
+  if (!contenedor) {
+    return;
+  }
+
   while (contenedor.firstChild) {
     contenedor.removeChild(contenedor.firstChild);
   }
@@ -207,17 +206,24 @@ export function crearCardJugador(jugador, listaJuegos, alPulsarCard) {
   return card;
 }
 
-export function pintarListado(lista, listaJuegos, alPulsarCard) {
-  limpiarHTML(contenedorListado);
+export function pintarListado(contenedor, lista, listaJuegos, alPulsarCard) {
+  if (!contenedor) {
+    return;
+  }
 
-  const recuento = document.querySelector("#recuento-jugadores");
+  limpiarHTML(contenedor);
+
+  const seccion = contenedor.closest("section");
+  const recuento =
+    (seccion && seccion.querySelector("#recuento-jugadores")) ||
+    document.querySelector("#recuento-jugadores");
   if (recuento) {
     recuento.textContent = `${lista.length} jugadores`;
   }
 
   if (lista.length === 0) {
     pintarEstadoContenedor(
-      contenedorListado,
+      contenedor,
       "No se han encontrado jugadores con esos criterios.",
       "vacio"
     );
@@ -226,12 +232,16 @@ export function pintarListado(lista, listaJuegos, alPulsarCard) {
 
   lista.forEach((jugador) => {
     const card = crearCardJugador(jugador, listaJuegos, alPulsarCard);
-    contenedorListado.appendChild(card);
+    contenedor.appendChild(card);
   });
 }
 
-export function pintarDetalle(jugador, juego) {
-  limpiarHTML(contenedorDetalle);
+export function pintarDetalle(contenedor, jugador, juego) {
+  if (!contenedor) {
+    return;
+  }
+
+  limpiarHTML(contenedor);
 
   const ficha = document.createElement("div");
   ficha.classList.add("ficha");
@@ -295,13 +305,20 @@ export function pintarDetalle(jugador, juego) {
   ficha.appendChild(parrafoEspecialidad);
   ficha.appendChild(parrafoNota);
 
-  contenedorDetalle.appendChild(ficha);
+  contenedor.appendChild(ficha);
 }
 
-export function pintarUsuarios(listaUsuarios, haySesion) {
-  limpiarHTML(contenedorUsuarios);
+export function pintarUsuarios(contenedor, listaUsuarios, haySesion) {
+  if (!contenedor) {
+    return;
+  }
 
-  const avisoPermisos = document.querySelector("#aviso-permisos-usuarios");
+  limpiarHTML(contenedor);
+
+  const seccion = contenedor.closest("section");
+  const avisoPermisos =
+    (seccion && seccion.querySelector("#aviso-permisos-usuarios")) ||
+    document.querySelector("#aviso-permisos-usuarios");
   if (avisoPermisos) {
     avisoPermisos.textContent = haySesion
       ? "Sesión activa: puedes editar o borrar usuarios del listado."
@@ -310,7 +327,7 @@ export function pintarUsuarios(listaUsuarios, haySesion) {
 
   if (listaUsuarios.length === 0) {
     pintarEstadoContenedor(
-      contenedorUsuarios,
+      contenedor,
       "No hay usuarios registrados.",
       "vacio"
     );
@@ -345,14 +362,21 @@ export function pintarUsuarios(listaUsuarios, haySesion) {
       card.appendChild(acciones);
     }
 
-    contenedorUsuarios.appendChild(card);
+    contenedor.appendChild(card);
   });
 }
 
-export function pintarMensajes(listaMensajes, haySesion) {
-  limpiarHTML(contenedorMensajes);
+export function pintarMensajes(contenedor, listaMensajes, haySesion) {
+  if (!contenedor) {
+    return;
+  }
 
-  const avisoPermisos = document.querySelector("#aviso-permisos-mensajes");
+  limpiarHTML(contenedor);
+
+  const seccion = contenedor.closest("section");
+  const avisoPermisos =
+    (seccion && seccion.querySelector("#aviso-permisos-mensajes")) ||
+    document.querySelector("#aviso-permisos-mensajes");
   if (avisoPermisos) {
     avisoPermisos.textContent = haySesion
       ? "Sesión activa: puedes borrar mensajes enviados."
@@ -361,7 +385,7 @@ export function pintarMensajes(listaMensajes, haySesion) {
 
   if (listaMensajes.length === 0) {
     pintarEstadoContenedor(
-      contenedorMensajes,
+      contenedor,
       "No hay mensajes enviados.",
       "vacio"
     );
@@ -411,6 +435,6 @@ export function pintarMensajes(listaMensajes, haySesion) {
     card.appendChild(parrafoTel);
     card.appendChild(parrafoMensaje);
 
-    contenedorMensajes.appendChild(card);
+    contenedor.appendChild(card);
   });
 }
