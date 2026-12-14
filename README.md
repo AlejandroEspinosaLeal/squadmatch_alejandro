@@ -31,7 +31,7 @@ Usuarios de prueba incluidos en `db.json` para iniciar sesión:
 - [x] 9. Paso de los datos a `db.json` con `json-server` y peticiones asíncronas con `fetch` y `async/await` en `almacen.js`.
 - [x] 10. Buscador por texto, filtro por juego y micrófono, y ordenación por compatibilidad o valoración resueltos en el servidor con `URLSearchParams`.
 - [x] 11. Inicio de sesión simulado con `sessionStorage`, cabecera dinámica y permisos para editar o borrar.
-- [ ] 12. Paso de la aplicación a SPA sin recargar la página al cambiar de sección.
+- [x] 12. Paso de la aplicación a SPA sin recargar la página al cambiar de sección.
 
 ## Mapa de pantallas
 
@@ -101,3 +101,21 @@ En una aplicación real haría falta enviar usuario y contraseña por HTTPS, gua
 
 - **Alta de un mensaje (`POST` con JSON):** la URL es `http://localhost:3000/mensajes` (en el listado filtrado de jugadores, en cambio, los criterios viajan en la propia URL, como `GET http://localhost:3000/jugadores?q=platino&juegoId=1&_sort=compatibilidad&_order=desc`, y el cuerpo va vacío). En el `POST`, el cuerpo lleva el objeto convertido a texto JSON con `JSON.stringify(nuevoMensaje)` y la cabecera `Content-Type: application/json`, sin campo `id` para que lo genere `json-server`. La respuesta vuelve en formato JSON con el registro creado y su `id`, y se lee con `await respuesta.json()`.
 - **Guía de ayuda (`GET` de texto plano):** la URL es `ayuda.txt` con método `GET` y no lleva cuerpo ni cabecera `Content-Type`. El servidor devuelve texto plano (`text/plain`) y en `obtenerTexto` lo leemos con `await respuesta.text()` para escribir la cadena directamente en `#caja-ayuda`.
+
+## Hito 4
+
+La aplicación es ahora una SPA: hay un único `index.html` con la estructura común (menú lateral, cabecera y barra de sesión) y un `<main id="app">` donde el enrutador monta la plantilla (`<template>`) de cada vista. El código de cada pantalla vive en su módulo de `js/views/` (`jugadores.js`, `usuarios.js`, `contacto.js`, `noEncontrada.js`), `js/main.js` solo arranca la app y la sesión común está en `js/sesion.js`. Se usa **Hash Routing** (`#/ruta`) porque el fragmento no llega al servidor: al recargar la página se pide siempre `index.html` y el router lee la ruta del hash, así la vista actual se mantiene sin necesitar configuración de servidor (con History API, Live Server devolvería 404 al recargar en `/usuarios`).
+
+### Mapa de rutas
+
+| Ruta | Vista | ¿Pide sesión? |
+| :--- | :--- | :--- |
+| `#/` | Redirección a `#/jugadores` | No |
+| `#/jugadores` | Jugadores compatibles (`views/jugadores.js`) | No |
+| `#/jugadores/:id` | Jugadores compatibles con la ficha de ese jugador cargada | No |
+| `#/usuarios` | Usuarios: registro y listado (`views/usuarios.js`) | No (solo editar y borrar exigen sesión) |
+| `#/usuarios?tab=login` | Usuarios con la pestaña «Ya soy miembro» activa | No |
+| `#/contacto` | Contacto y mensajes enviados (`views/contacto.js`) | Sí: ruta `protegida: true`; sin sesión redirige a `#/usuarios?tab=login&returnTo=%2Fcontacto` y, tras iniciar sesión, vuelve a `#/contacto` |
+| `*` (cualquier otra ruta) | Página no encontrada (`views/noEncontrada.js`) | No |
+
+El enlace activo de la navegación se marca con `aria-current="page"` (en vez de una clase), igual que la pestaña activa del formulario de usuarios. Las decisiones de diseño tomadas frente al plan inicial (ruta de contacto protegida, ficha de jugador en la URL y router orientado a objetos) están recogidas en [DECISIONES.md](DECISIONES.md).
