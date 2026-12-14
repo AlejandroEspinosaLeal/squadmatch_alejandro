@@ -1,5 +1,7 @@
 import { Router } from "./router.js";
 import { vistaJugadores } from "./views/jugadores.js";
+import { vistaUsuarios } from "./views/usuarios.js";
+import { vistaContacto } from "./views/contacto.js";
 import { vistaNoEncontrada } from "./views/noEncontrada.js";
 import {
   obtenerSesion,
@@ -12,8 +14,8 @@ const rutas = [
   { patron: "/", redireccion: "/jugadores" },
   { patron: "/jugadores", vista: vistaJugadores, nav: "/jugadores" },
   { patron: "/jugadores/:id", vista: vistaJugadores, nav: "/jugadores" },
-  // Aquí se registran las rutas de Usuarios y Contacto
-  // (esta última con protegida: true) al montar sus vistas.
+  { patron: "/usuarios", vista: vistaUsuarios, nav: "/usuarios" },
+  { patron: "/contacto", vista: vistaContacto, nav: "/contacto", protegida: true },
   { patron: "*", vista: vistaNoEncontrada },
 ];
 
