@@ -1,0 +1,95 @@
+/* Complemento a main.css: solo lo que el diseño no trae ya definido.
+   Usa las variables de main.css; al ir sin capas, gana a las de @layer. */
+
+.oculto {
+    display: none !important;
+}
+
+/* Barra de sesión (cabecera) */
+.barra-sesion {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-card);
+    font: var(--font-label);
+    color: var(--color-text-primary);
+}
+
+/* Filtros de jugadores */
+.barra-filtros {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    align-items: end;
+    gap: var(--space-md);
+    margin-block-end: var(--space-lg);
+}
+
+@media (width < 48rem) {
+    .barra-filtros {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Columnas de las vistas */
+.columnas {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+    gap: var(--space-xl);
+}
+
+@media (width < 48rem) {
+    .columnas {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Cabeceras y márgenes puntuales */
+.cabecera-listado {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-block-end: var(--space-sm);
+}
+
+.cabecera-campo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+
+.caja-ayuda {
+    margin-block-end: var(--space-lg);
+}
+
+.welcome__media {
+    margin-block-end: var(--space-lg);
+}
+
+.botones-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-block-start: var(--space-xs);
+}
+
+/* Errores marcados por JS con .input-error sobre .input/.select de main.css */
+.input.input-error,
+.select.input-error,
+textarea.input-error {
+    border-color: var(--color-error);
+    background-color: color-mix(in oklch, var(--color-error), transparent 92%);
+}
+
+.field:has(.input-error) .field__error {
+    display: block;
+}
+
+.field__error {
+    min-height: 1.25rem;
+}

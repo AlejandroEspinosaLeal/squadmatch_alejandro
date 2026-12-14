@@ -51,7 +51,11 @@ function actualizarShellPorRuta({ vista, rutaDef }) {
   }
   document.title = `SquadMatch · ${titulo}`;
 
-  document.querySelectorAll(".navegacion .enlace").forEach((enlace) => {
-    enlace.classList.toggle("activo", enlace.dataset.nav === rutaDef.nav);
+  document.querySelectorAll(".app-sidebar__link").forEach((enlace) => {
+    if (enlace.dataset.nav === rutaDef.nav) {
+      enlace.setAttribute("aria-current", "page");
+    } else {
+      enlace.removeAttribute("aria-current");
+    }
   });
 }

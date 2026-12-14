@@ -30,7 +30,7 @@ export function limpiarErroresFormulario(formulario) {
     campo.classList.remove("input-error");
   });
 
-  const avisos = formulario.querySelectorAll(".error-msg");
+  const avisos = formulario.querySelectorAll(".field__error");
   avisos.forEach((aviso) => {
     aviso.textContent = "";
   });
@@ -45,12 +45,9 @@ export function pintarEstadoContenedor(contenedor, texto, tipo) {
 
   const parrafo = document.createElement("p");
 
-  if (tipo === "cargando") {
-    parrafo.classList.add("estado-cargando");
-  } else if (tipo === "error") {
-    parrafo.classList.add("estado-error");
-  } else {
-    parrafo.classList.add("aviso");
+  parrafo.classList.add("alert");
+  if (tipo === "error") {
+    parrafo.classList.add("alert--error");
   }
 
   parrafo.textContent = texto;
@@ -63,8 +60,13 @@ export function mostrarMensajeEstado(elemento, texto, tipo) {
   }
 
   elemento.textContent = texto;
-  elemento.classList.remove("oculto", "cargando", "error");
-  elemento.classList.add(tipo);
+  elemento.classList.remove("oculto", "alert--error", "alert--success");
+
+  if (tipo === "error") {
+    elemento.classList.add("alert--error");
+  } else if (tipo === "success") {
+    elemento.classList.add("alert--success");
+  }
 }
 
 export function ocultarMensajeEstado(elemento) {
@@ -73,7 +75,7 @@ export function ocultarMensajeEstado(elemento) {
   }
 
   elemento.textContent = "";
-  elemento.classList.remove("cargando", "error");
+  elemento.classList.remove("alert--error", "alert--success");
   elemento.classList.add("oculto");
 }
 
@@ -88,12 +90,12 @@ export function pintarCabeceraSesion(usuarioSesion, alCerrarSesion) {
 
     if (usuarioSesion) {
       const texto = document.createElement("span");
-      texto.classList.add("texto-sesion");
+      texto.classList.add("field__label");
       texto.textContent = `Sesión: ${usuarioSesion.username}`;
 
       const btnSalir = document.createElement("button");
       btnSalir.type = "button";
-      btnSalir.classList.add("boton", "boton-secundario");
+      btnSalir.classList.add("button", "button--secondary");
       btnSalir.textContent = "Cerrar sesión";
       btnSalir.addEventListener("click", alCerrarSesion);
 
@@ -101,12 +103,12 @@ export function pintarCabeceraSesion(usuarioSesion, alCerrarSesion) {
       barraSesion.appendChild(btnSalir);
     } else {
       const texto = document.createElement("span");
-      texto.classList.add("texto-sesion");
+      texto.classList.add("field__label");
       texto.textContent = "Sin sesión iniciada";
 
       const enlaceLogin = document.createElement("a");
       enlaceLogin.href = "#/usuarios?tab=login";
-      enlaceLogin.classList.add("boton");
+      enlaceLogin.classList.add("button");
       enlaceLogin.textContent = "Iniciar sesión";
 
       barraSesion.appendChild(texto);
@@ -151,23 +153,24 @@ export function pintarOpcionesJuegos(selectJuego, listaJuegos) {
 
 function crearBaseCard(inicial, titulo, subtitulo) {
   const card = document.createElement("article");
-  card.classList.add("card");
+  card.classList.add("player-card");
 
   const info = document.createElement("div");
-  info.classList.add("info");
+  info.classList.add("cluster");
 
   const avatar = document.createElement("div");
-  avatar.classList.add("avatar");
+  avatar.classList.add("avatar", "avatar--sm");
   avatar.textContent = inicial;
 
   const textos = document.createElement("div");
+  textos.classList.add("player-card__body");
 
   const nombre = document.createElement("p");
-  nombre.classList.add("titulo");
+  nombre.classList.add("player-card__name");
   nombre.textContent = titulo;
 
   const datos = document.createElement("p");
-  datos.classList.add("subtitulo");
+  datos.classList.add("player-card__meta");
   datos.textContent = subtitulo;
 
   textos.appendChild(nombre);
@@ -194,7 +197,7 @@ export function crearCardJugador(jugador, listaJuegos, alPulsarCard) {
 
   const boton = document.createElement("button");
   boton.type = "button";
-  boton.classList.add("boton");
+  boton.classList.add("button");
   boton.textContent = "Ver detalle";
 
   card.appendChild(boton);
@@ -244,13 +247,16 @@ export function pintarDetalle(contenedor, jugador, juego) {
   limpiarHTML(contenedor);
 
   const ficha = document.createElement("div");
-  ficha.classList.add("ficha");
+  ficha.classList.add("panel", "stack");
 
   const nombre = document.createElement("h3");
   nombre.textContent = jugador.gamerTag;
 
   const estado = document.createElement("p");
   estado.classList.add("badge");
+  if (jugador.verificado) {
+    estado.classList.add("badge--selected");
+  }
   estado.textContent = jugador.verificado
     ? "Cuenta verificada"
     : "Sin verificar";
@@ -289,7 +295,7 @@ export function pintarDetalle(contenedor, jugador, juego) {
   parrafoEspecialidad.textContent = `Especialidad: ${jugador.especialidad}`;
 
   const parrafoNota = document.createElement("p");
-  parrafoNota.classList.add("nota");
+  parrafoNota.classList.add("alert");
   parrafoNota.textContent = jugador.nota;
 
   ficha.appendChild(nombre);
@@ -343,17 +349,17 @@ export function pintarUsuarios(contenedor, listaUsuarios, haySesion) {
 
     if (haySesion) {
       const acciones = document.createElement("div");
-      acciones.classList.add("acciones-card");
+      acciones.classList.add("cluster");
 
       const btnEditar = document.createElement("button");
       btnEditar.type = "button";
-      btnEditar.classList.add("boton", "boton-editar");
+      btnEditar.classList.add("button", "button--secondary", "boton-editar");
       btnEditar.setAttribute("data-id", usuario.id);
       btnEditar.textContent = "Editar";
 
       const btnBorrar = document.createElement("button");
       btnBorrar.type = "button";
-      btnBorrar.classList.add("boton", "boton-borrar");
+      btnBorrar.classList.add("button", "button--danger", "boton-borrar");
       btnBorrar.setAttribute("data-id", usuario.id);
       btnBorrar.textContent = "Borrar";
 
@@ -394,10 +400,10 @@ export function pintarMensajes(contenedor, listaMensajes, haySesion) {
 
   listaMensajes.forEach((item) => {
     const card = document.createElement("article");
-    card.classList.add("ficha", "card-mensaje");
+    card.classList.add("panel");
 
     const cabecera = document.createElement("div");
-    cabecera.classList.add("cabecera-mensaje");
+    cabecera.classList.add("chat-header");
 
     const autor = document.createElement("h3");
     autor.textContent = `${item.nombre} · ${item.email}`;
@@ -406,7 +412,7 @@ export function pintarMensajes(contenedor, listaMensajes, haySesion) {
     if (haySesion) {
       const btnBorrar = document.createElement("button");
       btnBorrar.type = "button";
-      btnBorrar.classList.add("boton", "boton-borrar");
+      btnBorrar.classList.add("button", "button--danger", "boton-borrar");
       btnBorrar.setAttribute("data-id", item.id);
       btnBorrar.textContent = "Borrar";
       cabecera.appendChild(btnBorrar);
@@ -417,7 +423,7 @@ export function pintarMensajes(contenedor, listaMensajes, haySesion) {
     parrafoMotivo.textContent = item.motivo;
 
     const parrafoTel = document.createElement("p");
-    parrafoTel.classList.add("subtitulo");
+    parrafoTel.classList.add("player-card__meta");
     if (item.telefono !== "") {
       parrafoTel.textContent = item.preferenciaLlamada
         ? `Teléfono: ${item.telefono} (Prefiere llamada)`
@@ -427,7 +433,7 @@ export function pintarMensajes(contenedor, listaMensajes, haySesion) {
     }
 
     const parrafoMensaje = document.createElement("p");
-    parrafoMensaje.classList.add("nota");
+    parrafoMensaje.classList.add("message");
     parrafoMensaje.textContent = item.mensaje;
 
     card.appendChild(cabecera);

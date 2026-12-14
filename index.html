@@ -4,35 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SquadMatch</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/app-extra.css">
 </head>
 <body>
-    <div class="contenedor-app">
-        <aside class="menu-lateral">
-            <div>
-                <div class="logo">
-                    <span class="logo-icono">L</span>
-                    <span class="logo-texto">SquadMatch</span>
-                </div>
-
-                <nav class="navegacion">
-                    <a href="#/jugadores" class="enlace" data-nav="/jugadores">Jugadores Compatibles</a>
-                    <a href="#/usuarios" class="enlace" data-nav="/usuarios">Usuarios</a>
-                    <a href="#/contacto" class="enlace" data-nav="/contacto">Contacto</a>
-                </nav>
+    <div class="app-layout">
+        <aside class="app-sidebar">
+            <div class="brand">
+                <span class="brand__mark">L</span>
+                <span class="brand__name">SquadMatch</span>
             </div>
 
-            <div class="perfil">
-                <div id="sidebar-avatar" class="avatar">IN</div>
+            <nav class="app-sidebar__nav app-sidebar__list">
+                <a href="#/jugadores" class="app-sidebar__link" data-nav="/jugadores" aria-current="page">Jugadores Compatibles</a>
+                <a href="#/usuarios" class="app-sidebar__link" data-nav="/usuarios">Usuarios</a>
+                <a href="#/contacto" class="app-sidebar__link" data-nav="/contacto">Contacto</a>
+            </nav>
+
+            <div class="app-sidebar__profile">
+                <div id="sidebar-avatar" class="avatar avatar--sm">IN</div>
                 <div>
-                    <p id="sidebar-nombre" class="perfil-nombre">Invitado</p>
-                    <p id="sidebar-estado" class="perfil-karma">Sin sesión</p>
+                    <p id="sidebar-nombre" class="app-sidebar__user">Invitado</p>
+                    <p id="sidebar-estado" class="app-sidebar__rating">Sin sesión</p>
                 </div>
             </div>
         </aside>
 
-        <div class="contenido">
-            <header class="cabecera">
+        <div class="app-main">
+            <header class="app-main__header">
                 <h1 id="titulo-vista">SquadMatch</h1>
                 <div id="estado-sesion" class="barra-sesion"></div>
             </header>
@@ -42,28 +41,33 @@
     </div>
 
     <template id="tpl-jugadores">
-        <div id="caja-ayuda" class="caja-ayuda">Cargando guía...</div>
+        <div class="welcome__media">
+            <img class="welcome__image" src="img/foto-jugadores.svg" alt="Ilustración de tres jugadores con auriculares preparados para una partida">
+        </div>
 
-        <section class="barra-filtros">
-            <div class="campo">
-                <label for="buscador-texto">Buscar jugador</label>
+        <div id="caja-ayuda" class="alert caja-ayuda">Cargando guía...</div>
+
+        <section class="panel barra-filtros">
+            <div class="field">
+                <label class="field__label" for="buscador-texto">Buscar jugador</label>
                 <input
+                    class="input"
                     type="search"
                     id="buscador-texto"
                     placeholder="GamerTag, rol, rango o campeón..."
                 >
             </div>
 
-            <div class="campo">
-                <label for="filtro-juego">Juego</label>
-                <select id="filtro-juego">
+            <div class="field">
+                <label class="field__label" for="filtro-juego">Juego</label>
+                <select class="select" id="filtro-juego">
                     <option value="">Todos los juegos</option>
                 </select>
             </div>
 
-            <div class="campo">
-                <label for="ordenar-jugadores">Ordenar por</label>
-                <select id="ordenar-jugadores">
+            <div class="field">
+                <label class="field__label" for="ordenar-jugadores">Ordenar por</label>
+                <select class="select" id="ordenar-jugadores">
                     <option value="compatibilidad-desc">Mayor compatibilidad</option>
                     <option value="compatibilidad-asc">Menor compatibilidad</option>
                     <option value="karma-desc">Mayor karma</option>
@@ -71,8 +75,8 @@
                 </select>
             </div>
 
-            <label class="label-checkbox check-filtro">
-                <input type="checkbox" id="filtro-micro">
+            <label class="check">
+                <input class="check__input" type="checkbox" id="filtro-micro">
                 <span>Solo con micrófono</span>
             </label>
         </section>
@@ -81,15 +85,15 @@
             <section>
                 <div class="cabecera-listado">
                     <h2>Listado de Jugadores</h2>
-                    <span id="recuento-jugadores" class="contador"></span>
+                    <span id="recuento-jugadores" class="eyebrow"></span>
                 </div>
-                <div id="listado-jugadores" class="listado"></div>
+                <div id="listado-jugadores" class="players message-list"></div>
             </section>
 
             <section>
                 <h2>Ficha Completa del Jugador</h2>
-                <div id="detalle-jugador" class="detalle">
-                    <p class="aviso">Pulsa sobre un jugador del listado para ver su ficha completa.</p>
+                <div id="detalle-jugador" class="stack">
+                    <p class="alert">Pulsa sobre un jugador del listado para ver su ficha completa.</p>
                 </div>
             </section>
         </div>
@@ -97,18 +101,19 @@
 
     <template id="tpl-usuarios">
         <div class="columnas">
-            <section class="tarjeta-auth">
-                <h2 id="titulo-form-registro" class="titulo-auth">Crea tu cuenta</h2>
+            <section class="panel auth-card">
+                <h2 id="titulo-form-registro" class="auth-card__title">Crea tu cuenta</h2>
 
-                <div class="tabs-capsula">
-                    <button type="button" id="tab-registro" class="tab-item activa">Crear cuenta</button>
-                    <button type="button" id="tab-login" class="tab-item">Ya soy miembro</button>
+                <div class="segmented">
+                    <button type="button" id="tab-registro" class="segmented__option" aria-current="page">Crear cuenta</button>
+                    <button type="button" id="tab-login" class="segmented__option">Ya soy miembro</button>
                 </div>
 
-                <form id="form-registro" class="form-auth" novalidate>
-                    <div class="campo">
-                        <label for="reg-username">Nombre de usuario</label>
+                <form id="form-registro" class="stack auth-card__form" novalidate>
+                    <div class="field">
+                        <label class="field__label" for="reg-username">Nombre de usuario</label>
                         <input
+                            class="input"
                             type="text"
                             id="reg-username"
                             name="username"
@@ -118,12 +123,13 @@
                             maxlength="25"
                             aria-describedby="error-reg-username"
                         >
-                        <p id="error-reg-username" class="error-msg"></p>
+                        <p id="error-reg-username" class="field__error"></p>
                     </div>
 
-                    <div class="campo">
-                        <label for="reg-email">Correo electrónico</label>
+                    <div class="field">
+                        <label class="field__label" for="reg-email">Correo electrónico</label>
                         <input
+                            class="input"
                             type="email"
                             id="reg-email"
                             name="email"
@@ -132,13 +138,14 @@
                             maxlength="100"
                             aria-describedby="error-reg-email"
                         >
-                        <p id="error-reg-email" class="error-msg"></p>
+                        <p id="error-reg-email" class="field__error"></p>
                     </div>
 
-                    <div id="grupo-passwords" class="grupo-passwords">
-                        <div class="campo">
-                            <label for="reg-password">Contraseña</label>
+                    <div id="grupo-passwords" class="stack">
+                        <div class="field">
+                            <label class="field__label" for="reg-password">Contraseña</label>
                             <input
+                                class="input"
                                 type="password"
                                 id="reg-password"
                                 name="password"
@@ -148,12 +155,13 @@
                                 maxlength="50"
                                 aria-describedby="error-reg-password"
                             >
-                            <p id="error-reg-password" class="error-msg"></p>
+                            <p id="error-reg-password" class="field__error"></p>
                         </div>
 
-                        <div class="campo">
-                            <label for="reg-password2">Repetir contraseña</label>
+                        <div class="field">
+                            <label class="field__label" for="reg-password2">Repetir contraseña</label>
                             <input
+                                class="input"
                                 type="password"
                                 id="reg-password2"
                                 name="password2"
@@ -163,13 +171,14 @@
                                 maxlength="50"
                                 aria-describedby="error-reg-password2"
                             >
-                            <p id="error-reg-password2" class="error-msg"></p>
+                            <p id="error-reg-password2" class="field__error"></p>
                         </div>
                     </div>
 
-                    <div class="campo">
-                        <label for="reg-fecha">Fecha de nacimiento</label>
+                    <div class="field">
+                        <label class="field__label" for="reg-fecha">Fecha de nacimiento</label>
                         <input
+                            class="input"
                             type="date"
                             id="reg-fecha"
                             name="fechaNacimiento"
@@ -178,12 +187,13 @@
                             max="2010-12-31"
                             aria-describedby="error-reg-fecha"
                         >
-                        <p id="error-reg-fecha" class="error-msg"></p>
+                        <p id="error-reg-fecha" class="field__error"></p>
                     </div>
 
-                    <div class="campo">
-                        <label class="label-checkbox">
+                    <div class="field">
+                        <label class="check">
                             <input
+                                class="check__input"
                                 type="checkbox"
                                 id="reg-condiciones"
                                 name="condiciones"
@@ -192,21 +202,22 @@
                             >
                             <span>Acepto las condiciones y normas anti-toxicidad</span>
                         </label>
-                        <p id="error-reg-condiciones" class="error-msg"></p>
+                        <p id="error-reg-condiciones" class="field__error"></p>
                     </div>
 
-                    <p id="estado-guardado-registro" class="mensaje-estado oculto"></p>
+                    <p id="estado-guardado-registro" class="alert oculto"></p>
 
                     <div class="botones-form">
-                        <button type="submit" id="btn-submit-registro" class="boton-negro-ancho">REGISTRARSE Y CONTINUAR</button>
-                        <button type="button" id="btn-cancelar-edicion" class="boton boton-secundario oculto">Cancelar</button>
+                        <button type="submit" id="btn-submit-registro" class="button">REGISTRARSE Y CONTINUAR</button>
+                        <button type="button" id="btn-cancelar-edicion" class="button button--secondary oculto">Cancelar</button>
                     </div>
                 </form>
 
-                <form id="form-login" class="form-auth oculto" novalidate>
-                    <div class="campo">
-                        <label for="login-username">Nombre de usuario</label>
+                <form id="form-login" class="stack auth-card__form oculto" novalidate>
+                    <div class="field">
+                        <label class="field__label" for="login-username">Nombre de usuario</label>
                         <input
+                            class="input"
                             type="text"
                             id="login-username"
                             name="username"
@@ -216,12 +227,13 @@
                             maxlength="25"
                             aria-describedby="error-login-username"
                         >
-                        <p id="error-login-username" class="error-msg"></p>
+                        <p id="error-login-username" class="field__error"></p>
                     </div>
 
-                    <div class="campo">
-                        <label for="login-email">Correo electrónico</label>
+                    <div class="field">
+                        <label class="field__label" for="login-email">Correo electrónico</label>
                         <input
+                            class="input"
                             type="email"
                             id="login-email"
                             name="email"
@@ -230,34 +242,35 @@
                             maxlength="100"
                             aria-describedby="error-login-email"
                         >
-                        <p id="error-login-email" class="error-msg"></p>
+                        <p id="error-login-email" class="field__error"></p>
                     </div>
 
-                    <p id="estado-login" class="mensaje-estado oculto"></p>
+                    <p id="estado-login" class="alert oculto"></p>
 
-                    <button type="submit" id="btn-submit-login" class="boton-negro-ancho">INICIAR SESIÓN</button>
+                    <button type="submit" id="btn-submit-login" class="button button--block">INICIAR SESIÓN</button>
                 </form>
             </section>
 
             <section>
                 <h2>Usuarios</h2>
-                <p id="aviso-permisos-usuarios" class="nota-permiso"></p>
-                <p id="estado-accion-usuarios" class="mensaje-estado oculto"></p>
-                <div id="listado-usuarios" class="listado"></div>
+                <p id="aviso-permisos-usuarios" class="eyebrow"></p>
+                <p id="estado-accion-usuarios" class="alert oculto"></p>
+                <div id="listado-usuarios" class="message-list"></div>
             </section>
         </div>
     </template>
 
     <template id="tpl-contacto">
         <div class="columnas">
-            <section class="tarjeta-busqueda-wf">
-                <form id="form-contacto" class="form-busqueda-wf" novalidate>
-                    <div class="bloque-wf">
-                        <p class="titulo-bloque-wf">DATOS DEL JUGADOR</p>
-                        <div class="fila-doble-wf">
-                            <div class="campo">
-                                <label for="con-nombre">Nombre</label>
+            <section class="panel">
+                <form id="form-contacto" class="stack" novalidate>
+                    <div class="stack">
+                        <p class="form-legend">DATOS DEL JUGADOR</p>
+                        <div class="search-row">
+                            <div class="field">
+                                <label class="field__label" for="con-nombre">Nombre</label>
                                 <input
+                                    class="input"
                                     type="text"
                                     id="con-nombre"
                                     name="nombre"
@@ -267,12 +280,13 @@
                                     maxlength="40"
                                     aria-describedby="error-con-nombre"
                                 >
-                                <p id="error-con-nombre" class="error-msg"></p>
+                                <p id="error-con-nombre" class="field__error"></p>
                             </div>
 
-                            <div class="campo">
-                                <label for="con-email">Correo</label>
+                            <div class="field">
+                                <label class="field__label" for="con-email">Correo</label>
                                 <input
+                                    class="input"
                                     type="email"
                                     id="con-email"
                                     name="email"
@@ -281,17 +295,18 @@
                                     maxlength="100"
                                     aria-describedby="error-con-email"
                                 >
-                                <p id="error-con-email" class="error-msg"></p>
+                                <p id="error-con-email" class="field__error"></p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bloque-wf">
-                        <p class="titulo-bloque-wf">CONTACTO Y MOTIVO</p>
-                        <div class="fila-doble-wf">
-                            <div class="campo">
-                                <label for="con-telefono">Teléfono (opcional)</label>
+                    <div class="stack">
+                        <p class="form-legend">CONTACTO Y MOTIVO</p>
+                        <div class="search-row">
+                            <div class="field">
+                                <label class="field__label" for="con-telefono">Teléfono (opcional)</label>
                                 <input
+                                    class="input"
                                     type="tel"
                                     id="con-telefono"
                                     name="telefono"
@@ -299,12 +314,13 @@
                                     maxlength="9"
                                     aria-describedby="error-con-telefono"
                                 >
-                                <p id="error-con-telefono" class="error-msg"></p>
+                                <p id="error-con-telefono" class="field__error"></p>
                             </div>
 
-                            <div class="campo">
-                                <label for="con-motivo">Motivo</label>
+                            <div class="field">
+                                <label class="field__label" for="con-motivo">Motivo</label>
                                 <select
+                                    class="select"
                                     id="con-motivo"
                                     name="motivo"
                                     required
@@ -316,15 +332,16 @@
                                     <option value="Incidencia con una partida o sala de quedada">Incidencia con una partida o sala de quedada</option>
                                     <option value="Proponer un torneo o squad fijo">Proponer un torneo o squad fijo</option>
                                 </select>
-                                <p id="error-con-motivo" class="error-msg"></p>
+                                <p id="error-con-motivo" class="field__error"></p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bloque-wf">
-                        <p class="titulo-bloque-wf">PREFERENCIA DE CONTACTO</p>
-                        <label class="label-checkbox">
+                    <div class="stack">
+                        <p class="form-legend">PREFERENCIA DE CONTACTO</p>
+                        <label class="check">
                             <input
+                                class="check__input"
                                 type="checkbox"
                                 id="con-llamar"
                                 name="preferenciaLlamada"
@@ -333,44 +350,47 @@
                         </label>
                     </div>
 
-                    <div class="bloque-wf">
+                    <div class="stack">
                         <div class="cabecera-campo">
-                            <label for="con-mensaje" class="titulo-bloque-wf">MENSAJE</label>
-                            <span id="contador-mensaje" class="contador">0 / 300</span>
+                            <label class="form-legend" for="con-mensaje">MENSAJE</label>
+                            <span id="contador-mensaje" class="eyebrow">0 / 300</span>
                         </div>
-                        <textarea
-                            id="con-mensaje"
-                            name="mensaje"
-                            rows="4"
-                            placeholder="Escribe aquí los detalles (entre 15 y 300 caracteres)..."
-                            required
-                            minlength="15"
-                            maxlength="300"
-                            aria-describedby="error-con-mensaje"
-                        ></textarea>
-                        <p id="error-con-mensaje" class="error-msg"></p>
+                        <div class="field">
+                            <textarea
+                                class="input"
+                                id="con-mensaje"
+                                name="mensaje"
+                                rows="4"
+                                placeholder="Escribe aquí los detalles (entre 15 y 300 caracteres)..."
+                                required
+                                minlength="15"
+                                maxlength="300"
+                                aria-describedby="error-con-mensaje"
+                            ></textarea>
+                            <p id="error-con-mensaje" class="field__error"></p>
+                        </div>
                     </div>
 
-                    <p id="estado-guardado-contacto" class="mensaje-estado oculto"></p>
+                    <p id="estado-guardado-contacto" class="alert oculto"></p>
 
-                    <button type="submit" class="boton-negro-ancho">ENVIAR MENSAJE</button>
+                    <button type="submit" class="button button--block">ENVIAR MENSAJE</button>
                 </form>
             </section>
 
             <section>
                 <h2>Mensajes enviados</h2>
-                <p id="aviso-permisos-mensajes" class="nota-permiso"></p>
-                <p id="estado-accion-mensajes" class="mensaje-estado oculto"></p>
-                <div id="listado-mensajes" class="listado"></div>
+                <p id="aviso-permisos-mensajes" class="eyebrow"></p>
+                <p id="estado-accion-mensajes" class="alert oculto"></p>
+                <div id="listado-mensajes" class="message-list"></div>
             </section>
         </div>
     </template>
 
     <template id="tpl-no-encontrada">
-        <section class="ficha">
+        <section class="panel stack">
             <h2>Página no encontrada</h2>
-            <p class="aviso">La ruta que buscas no existe en SquadMatch. Puede que se haya movido o que hayas escrito mal la dirección.</p>
-            <p><a href="#/jugadores" class="boton">Volver a Jugadores Compatibles</a></p>
+            <p class="alert">La ruta que buscas no existe en SquadMatch. Puede que se haya movido o que hayas escrito mal la dirección.</p>
+            <p><a href="#/jugadores" class="button">Volver a Jugadores Compatibles</a></p>
         </section>
     </template>
 

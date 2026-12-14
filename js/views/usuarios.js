@@ -84,8 +84,8 @@ export const vistaUsuarios = {
     let cacheUsuarios = [];
 
     function mostrarPestanaRegistro() {
-      tabRegistro.classList.add("activa");
-      tabLogin.classList.remove("activa");
+      tabRegistro.setAttribute("aria-current", "page");
+      tabLogin.removeAttribute("aria-current");
       formRegistro.classList.remove("oculto");
       formLogin.classList.add("oculto");
       ocultarMensajeEstado(estadoLogin);
@@ -94,8 +94,8 @@ export const vistaUsuarios = {
     }
 
     function mostrarPestanaLogin() {
-      tabLogin.classList.add("activa");
-      tabRegistro.classList.remove("activa");
+      tabLogin.setAttribute("aria-current", "page");
+      tabRegistro.removeAttribute("aria-current");
       formLogin.classList.remove("oculto");
       formRegistro.classList.add("oculto");
       ocultarMensajeEstado(estadoRegistro);

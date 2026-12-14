@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Ilustración de tres jugadores con auriculares preparados para una partida">
+  <rect width="800" height="450" fill="#EAD9FB"/>
+  <circle cx="400" cy="225" r="170" fill="#D9BBF7"/>
+  <rect x="90" y="250" width="180" height="200" rx="24" fill="#9444D9"/>
+  <circle cx="180" cy="205" r="62" fill="#C18FF1"/>
+  <rect x="115" y="150" width="130" height="26" rx="13" fill="#58267D"/>
+  <rect x="80" y="225" width="28" height="70" rx="14" fill="#58267D"/>
+  <rect x="252" y="225" width="28" height="70" rx="14" fill="#58267D"/>
+  <rect x="310" y="230" width="180" height="220" rx="24" fill="#1E293B"/>
+  <circle cx="400" cy="185" r="62" fill="#E2E8F0"/>
+  <rect x="335" y="130" width="130" height="26" rx="13" fill="#0F172A"/>
+  <rect x="300" y="205" width="28" height="80" rx="14" fill="#0F172A"/>
+  <rect x="472" y="205" width="28" height="80" rx="14" fill="#0F172A"/>
+  <rect x="530" y="250" width="180" height="200" rx="24" fill="#A964E8"/>
+  <circle cx="620" cy="205" r="62" fill="#F8FAFC"/>
+  <rect x="555" y="150" width="130" height="26" rx="13" fill="#7431A9"/>
+  <rect x="520" y="225" width="28" height="70" rx="14" fill="#7431A9"/>
+  <rect x="692" y="225" width="28" height="70" rx="14" fill="#7431A9"/>
+  <rect x="0" y="410" width="800" height="40" fill="#0F172A"/>
+</svg>
